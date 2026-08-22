@@ -8,7 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import CustomCursor from './CustomCursor'
 
 gsap.registerPlugin(ScrollTrigger)
-window.ScrollTrigger = ScrollTrigger
 
 function ParticleField() {
   const pointsRef = useRef()
@@ -109,13 +108,34 @@ function Hero() {
 
 function TrustedBy() {
   const logos = ['LATTICE', 'HYPERION', 'PROXIMA', 'NEXORA', 'FIELD', 'ORBITAL']
+  const loopLogos = [...logos, ...logos, ...logos, ...logos]
   return (
-    <section style={{ padding: '80px 48px', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-      <p data-fade style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', opacity: 0.5, textAlign: 'center', marginBottom: '40px', color: '#F5F6F7' }}>Trusted by the teams building what's next</p>
-      <div data-fade-stagger style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto', flexWrap: 'wrap', gap: '32px' }}>
-        {logos.map((logo) => (
-          <span key={logo} style={{ fontSize: '18px', letterSpacing: '0.2em', fontWeight: 500, color: '#F5F6F7', opacity: 0.6 }}>{logo}</span>
-        ))}
+    <section style={{ padding: '80px 0', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+      <style>{`
+        @keyframes marqueeSlide {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        .marquee-track {
+          display: flex;
+          width: max-content;
+          animation: marqueeSlide 40s linear infinite;
+        }
+        .marquee-mask {
+          -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+        }
+      `}</style>
+      <p style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', opacity: 0.5, textAlign: 'center', marginBottom: '48px', color: '#F5F6F7', padding: '0 48px' }}>Trusted by the teams building what's next</p>
+      <div className="marquee-mask" style={{ width: '100%', overflow: 'hidden' }}>
+        <div className="marquee-track">
+          {loopLogos.map((logo, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '80px', paddingRight: '80px' }}>
+              <span style={{ fontSize: '24px', letterSpacing: '0.2em', fontWeight: 500, color: '#F5F6F7', opacity: 0.7, whiteSpace: 'nowrap' }}>{logo}</span>
+              <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: '#FFE4B5', opacity: 0.6, flexShrink: 0 }} />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -274,7 +294,6 @@ function App() {
           scrollTrigger: {
             trigger: container,
             start: 'top bottom-=50',
-          
             toggleActions: 'play none none none',
           },
         })
@@ -306,7 +325,6 @@ function App() {
       <CTA />
       <Footer />
       <MenuOverlay isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
-      <CustomCursor />
     </div>
   )
 }
