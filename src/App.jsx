@@ -5,6 +5,7 @@ import { KernelSize } from 'postprocessing'
 import { useMemo, useRef, useState, useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import SplitType from 'split-type'
 import CustomCursor from './CustomCursor'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -112,19 +113,9 @@ function TrustedBy() {
   return (
     <section style={{ padding: '80px 0', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
       <style>{`
-        @keyframes marqueeSlide {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-        .marquee-track {
-          display: flex;
-          width: max-content;
-          animation: marqueeSlide 40s linear infinite;
-        }
-        .marquee-mask {
-          -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
-          mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
-        }
+        @keyframes marqueeSlide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .marquee-track { display: flex; width: max-content; animation: marqueeSlide 40s linear infinite; }
+        .marquee-mask { -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%); }
       `}</style>
       <p style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', opacity: 0.5, textAlign: 'center', marginBottom: '48px', color: '#F5F6F7', padding: '0 48px' }}>Trusted by the teams building what's next</p>
       <div className="marquee-mask" style={{ width: '100%', overflow: 'hidden' }}>
@@ -142,10 +133,30 @@ function TrustedBy() {
 }
 
 function Intro() {
+  const paragraphRef = useRef()
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const split = new SplitType(paragraphRef.current, { types: 'words' })
+      gsap.set(split.words, { opacity: 0.15 })
+      gsap.to(split.words, {
+        opacity: 1,
+        duration: 0.5,
+        stagger: 0.04,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: paragraphRef.current,
+          start: 'top 80%',
+          end: 'bottom 40%',
+          scrub: 1,
+        },
+      })
+    })
+    return () => ctx.revert()
+  }, [])
   return (
     <section style={{ padding: '160px 48px', maxWidth: '1200px', margin: '0 auto' }}>
       <p data-fade style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', opacity: 0.5, marginBottom: '32px', color: '#F5F6F7' }}>What is NUCLEUS</p>
-      <p data-fade style={{ fontSize: 'clamp(24px, 2.5vw, 32px)', lineHeight: 1.4, maxWidth: '900px', color: '#F5F6F7', margin: 0, fontWeight: 400 }}>NUCLEUS is the infrastructure layer for AI-native startups. Deploy, scale, and iterate on any model — from open-source to your own — without touching DevOps.</p>
+      <p ref={paragraphRef} style={{ fontSize: 'clamp(24px, 2.5vw, 32px)', lineHeight: 1.4, maxWidth: '900px', color: '#F5F6F7', margin: 0, fontWeight: 400 }}>NUCLEUS is the infrastructure layer for AI-native startups. Deploy, scale, and iterate on any model — from open-source to your own — without touching DevOps.</p>
     </section>
   )
 }
@@ -276,14 +287,9 @@ function App() {
           opacity: 0,
           duration: 1,
           ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top bottom-=50',
-            toggleActions: 'play none none none',
-          },
+          scrollTrigger: { trigger: el, start: 'top bottom-=50', toggleActions: 'play none none none' },
         })
       })
-
       gsap.utils.toArray('[data-fade-stagger]').forEach((container) => {
         gsap.from(container.children, {
           y: 30,
@@ -291,21 +297,12 @@ function App() {
           duration: 0.8,
           stagger: 0.1,
           ease: 'power3.out',
-          scrollTrigger: {
-            trigger: container,
-            start: 'top bottom-=50',
-            toggleActions: 'play none none none',
-          },
+          scrollTrigger: { trigger: container, start: 'top bottom-=50', toggleActions: 'play none none none' },
         })
       })
     })
-
     const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 400)
-
-    return () => {
-      clearTimeout(refreshTimer)
-      ctx.revert()
-    }
+    return () => { clearTimeout(refreshTimer); ctx.revert() }
   }, [])
 
   return (
