@@ -143,12 +143,7 @@ function Intro() {
         duration: 0.5,
         stagger: 0.04,
         ease: 'none',
-        scrollTrigger: {
-          trigger: paragraphRef.current,
-          start: 'top 80%',
-          end: 'bottom 40%',
-          scrub: 1,
-        },
+        scrollTrigger: { trigger: paragraphRef.current, start: 'top 80%', end: 'bottom 40%', scrub: 1 },
       })
     })
     return () => ctx.revert()
@@ -162,6 +157,31 @@ function Intro() {
 }
 
 function Capabilities() {
+  const sectionRef = useRef()
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const cards = sectionRef.current.querySelectorAll('.cap-card')
+      gsap.from(cards, {
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', toggleActions: 'play none none none' },
+      })
+      const lines = sectionRef.current.querySelectorAll('.cap-line')
+      gsap.from(lines, {
+        scaleX: 0,
+        transformOrigin: 'left center',
+        duration: 0.9,
+        stagger: 0.12,
+        delay: 0.3,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', toggleActions: 'play none none none' },
+      })
+    }, sectionRef)
+    return () => ctx.revert()
+  }, [])
   const features = [
     { num: '01', title: 'Instant deployment', desc: 'Deploy any model with one API call. From HuggingFace to your own weights, no config.' },
     { num: '02', title: 'Serverless scaling', desc: 'Handles zero to millions of requests. You never touch a Kubernetes config.' },
@@ -169,16 +189,17 @@ function Capabilities() {
     { num: '04', title: 'Full observability', desc: 'Every request logged, every model versioned. Debug and iterate in real time.' },
   ]
   return (
-    <section style={{ padding: '120px 48px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+    <section ref={sectionRef} style={{ padding: '120px 48px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <div data-fade>
           <p style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', opacity: 0.5, marginBottom: '32px', color: '#F5F6F7' }}>Built for speed</p>
           <h2 style={{ fontSize: 'clamp(40px, 5vw, 72px)', fontWeight: 500, letterSpacing: '-0.03em', lineHeight: 1.1, marginBottom: '80px', color: '#F5F6F7', paddingBottom: '8px' }}>Every layer,<br/>engineered.</h2>
         </div>
-        <div data-fade-stagger style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '48px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '48px' }}>
           {features.map((feature) => (
-            <div key={feature.num}>
-              <span style={{ fontSize: '13px', letterSpacing: '0.2em', opacity: 0.4, color: '#F5F6F7', display: 'block', marginBottom: '16px' }}>{feature.num}</span>
+            <div key={feature.num} className="cap-card">
+              <span style={{ fontSize: '13px', letterSpacing: '0.2em', opacity: 0.4, color: '#F5F6F7', display: 'block' }}>{feature.num}</span>
+              <span className="cap-line" style={{ display: 'block', width: '40px', height: '1px', backgroundColor: '#FFE4B5', margin: '10px 0 16px 0' }} />
               <h3 style={{ fontSize: '22px', fontWeight: 500, letterSpacing: '-0.01em', marginBottom: '12px', color: '#F5F6F7' }}>{feature.title}</h3>
               <p style={{ fontSize: '15px', lineHeight: 1.6, opacity: 0.7, color: '#F5F6F7', margin: 0 }}>{feature.desc}</p>
             </div>
@@ -223,21 +244,15 @@ function Stats() {
         <p data-fade style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', opacity: 0.5, marginBottom: '80px', color: '#F5F6F7', textAlign: 'center' }}>The numbers</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '48px' }}>
           <div style={{ textAlign: 'center' }}>
-            <h3 style={{ fontSize: 'clamp(48px, 6vw, 96px)', fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1, marginBottom: '16px', color: '#FFE4B5' }}>
-              <Counter target={12400} suffix="+" />
-            </h3>
+            <h3 style={{ fontSize: 'clamp(48px, 6vw, 96px)', fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1, marginBottom: '16px', color: '#FFE4B5' }}><Counter target={12400} suffix="+" /></h3>
             <p style={{ fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.6, color: '#F5F6F7', margin: 0 }}>Models deployed</p>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <h3 style={{ fontSize: 'clamp(48px, 6vw, 96px)', fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1, marginBottom: '16px', color: '#FFE4B5' }}>
-              <Counter target={47} suffix="ms" />
-            </h3>
+            <h3 style={{ fontSize: 'clamp(48px, 6vw, 96px)', fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1, marginBottom: '16px', color: '#FFE4B5' }}><Counter target={47} suffix="ms" /></h3>
             <p style={{ fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.6, color: '#F5F6F7', margin: 0 }}>Median latency</p>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <h3 style={{ fontSize: 'clamp(48px, 6vw, 96px)', fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1, marginBottom: '16px', color: '#FFE4B5' }}>
-              <Counter target={99.99} suffix="%" />
-            </h3>
+            <h3 style={{ fontSize: 'clamp(48px, 6vw, 96px)', fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1, marginBottom: '16px', color: '#FFE4B5' }}><Counter target={99.99} suffix="%" /></h3>
             <p style={{ fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.6, color: '#F5F6F7', margin: 0 }}>Uptime SLA</p>
           </div>
         </div>
@@ -278,25 +293,17 @@ function Footer() {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray('[data-fade]').forEach((el) => {
         gsap.from(el, {
-          y: 40,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out',
+          y: 40, opacity: 0, duration: 1, ease: 'power3.out',
           scrollTrigger: { trigger: el, start: 'top bottom-=50', toggleActions: 'play none none none' },
         })
       })
       gsap.utils.toArray('[data-fade-stagger]').forEach((container) => {
         gsap.from(container.children, {
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: 'power3.out',
+          y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out',
           scrollTrigger: { trigger: container, start: 'top bottom-=50', toggleActions: 'play none none none' },
         })
       })
@@ -304,7 +311,6 @@ function App() {
     const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 400)
     return () => { clearTimeout(refreshTimer); ctx.revert() }
   }, [])
-
   return (
     <div style={{ position: 'relative', width: '100vw', overflow: 'hidden' }}>
       <nav style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 48px', background: 'linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0))' }}>
